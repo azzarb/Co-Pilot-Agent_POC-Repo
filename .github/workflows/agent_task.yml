@@ -1,0 +1,38 @@
+on:
+ workflow_dispatch: 
+ schedule: 
+  - cron: '0 9 * * *'
+  
+permissions:
+  contents: read
+  
+jobs:
+  agent-task:
+    runs-on: ubuntu-latest
+    
+  steps:
+   - name: Checkout
+     uses: actions/checkout@v4.4.0
+    
+   - name: Setup Node.js environment
+     uses: actions/setup-node@v7.2.0
+     with:
+      node-version: '18'
+
+   - name: Summarize recent changes
+     env: 
+       COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+     run: | 
+       npx @github/copilot-cli \
+       -p "Summarize recent changes in the repository" \
+       --no-ask-user(optional)
+
+    - name: Security review with custom agent
+      env: 
+       COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: | 
+       npx @github/copilot-cli \
+       --agent security-reviewer \
+       -p "Reveiw this code for vuls" \
+       --no-ask-user
